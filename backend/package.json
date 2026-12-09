@@ -1,6 +1,6 @@
 {
   "name": "api.leather.inigovalentin.com",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "authorURL": "https://inigovalentin.com",
   "sourceSite": "Github",
   "sourceURL": "https://github.com/InigoValentin/leather.inigovalentin.com",
@@ -9,8 +9,9 @@
   "scripts": {
     "start": "ENV=example node src/server.js",
     "start-dev": "ENV=development node src/server.js",
-    "start-pro": "ENV=production node src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start-pro": "NODE_ENV=production ENV=production node src/server.js",
+    "test": "node --test",
+    "keys": "node util/api-keys.js"
   },
   "keywords": [],
   "author": "Iñigo Valentin",

@@ -1,6 +1,8 @@
 # Database
 data-dev.sqlite3
+data.sqlite3_*
 data.sql
+util/*.txt
 
 # Environment files
 environment/env.*
@@ -36,3 +38,6 @@ logs
 
 # Editors
 .project
+
+# API keys (never commit or deploy)
+keys*.sqlite3

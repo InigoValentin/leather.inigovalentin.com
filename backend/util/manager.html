@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leather Content Manager</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --accent: #667eea; --accent-dark: #5568d3; --border: #e5e7eb; --muted: #6b7280; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh; padding: 20px; color: #1f2937; font-size: 14px;
+    }
+    .container { max-width: 1280px; margin: 0 auto; background: #fff; border-radius: 10px;
+        box-shadow: 0 20px 60px rgba(0,0,0,.3); overflow: hidden; }
+    header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 20px 30px;
+        display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    header h1 { font-size: 22px; }
+    .conn { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .conn input { padding: 7px 10px; border: none; border-radius: 4px; font-size: 13px; width: 220px; }
+    .conn input[type=password] { width: 260px; }
+    #status { font-size: 12px; padding: 4px 10px; border-radius: 12px; background: #fee2e2; color: #991b1b; }
+    #status.ok { background: #dcfce7; color: #166534; }
+
+    nav { display: flex; background: #f8f9fa; border-bottom: 1px solid var(--border); }
+    nav button { flex: 0; padding: 12px 24px; background: none; border: none; border-bottom: 3px solid transparent;
+        font-weight: 600; color: var(--muted); cursor: pointer; font-size: 14px; }
+    nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .layout { display: flex; min-height: 600px; }
+    .list { width: 300px; flex-shrink: 0; border-right: 1px solid var(--border); padding: 16px; background: #fafbfc; }
+    .list h2, .panel h2 { font-size: 16px; margin-bottom: 12px; }
+    .panel { flex: 1; padding: 20px; min-width: 0; }
+    .hidden { display: none !important; }
+
+    .item { padding: 8px 10px; background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+        border-radius: 4px; margin-bottom: 6px; cursor: pointer; }
+    .item:hover { background: #eef2ff; }
+    .item.active { background: #dbeafe; }
+    .item.child { margin-left: 18px; border-left-color: #a5b4fc; }
+    .item.invisible { opacity: .55; }
+    .item small { display: block; color: var(--muted); font-size: 11px; }
+
+    .box { border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 16px; background: #fff; }
+    .box > h3 { font-size: 14px; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label.f { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+    input[type=text], input[type=number], textarea, select {
+        width: 100%; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 4px; font: inherit; font-size: 13px; }
+    textarea { min-height: 80px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(102,126,234,.15); }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-right: 14px; }
+
+    .tf { margin-bottom: 12px; }
+    .tf .same { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+    .tf .row { display: flex; gap: 8px; align-items: flex-start; margin-top: 4px; }
+    .tf .lang { width: 28px; padding-top: 8px; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+
+    button.btn { padding: 8px 16px; border: none; border-radius: 4px; font-weight: 600; font-size: 13px;
+        cursor: pointer; color: #fff; background: var(--accent); }
+    button.btn:hover { background: var(--accent-dark); }
+    button.btn.danger { background: #ef4444; } button.btn.danger:hover { background: #dc2626; }
+    button.btn.secondary { background: #6b7280; } button.btn.secondary:hover { background: #4b5563; }
+    button.btn.small { padding: 4px 10px; font-size: 12px; }
+    button.btn:disabled { opacity: .5; cursor: wait; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+
+    .images { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+    .img-card { display: flex; gap: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 10px; background: #fafbfc; }
+    .img-card .thumb { width: 110px; flex-shrink: 0; }
+    .img-card .thumb img, .img-card .thumb video { width: 110px; height: 110px; object-fit: cover; border-radius: 4px; background: #e5e7eb; }
+    .img-card .body { flex: 1; min-width: 0; }
+    .img-card .path { font-size: 11px; color: var(--muted); word-break: break-all; margin-bottom: 6px; }
+    .img-card .grid { grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+    details summary { cursor: pointer; font-size: 12px; font-weight: 600; margin: 6px 0; color: #4b5563; }
+
+    .drop { border: 2px dashed #c7d2fe; border-radius: 6px; padding: 18px; text-align: center; color: var(--muted);
+        margin-top: 12px; cursor: pointer; }
+    .drop.over { background: #eef2ff; border-color: var(--accent); }
+
+    .empty { text-align: center; padding: 40px 20px; color: #9ca3af; }
+    #toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+    .toast { padding: 10px 16px; border-radius: 6px; font-weight: 500; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: 420px; }
+    .toast.ok { background: #dcfce7; color: #166534; } .toast.err { background: #fee2e2; color: #991b1b; }
+    @media (max-width: 800px) { .layout { flex-direction: column; } .list { width: 100%; border-right: 0; } }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🧵 Leather Content Manager</h1>
+        <div class="conn">
+            <input type="text" id="apiUrl" placeholder="API URL" value="http://localhost:3100">
+            <input type="password" id="apiKey" placeholder="API key" autocomplete="off">
+            <button class="btn secondary" data-action="connect">Connect</button>
+            <span id="status">Not connected</span>
+        </div>
+    </header>
+    <nav>
+        <button data-tab="projects" class="active">Projects</button>
+        <button data-tab="profile">Profile</button>
+    </nav>
+
+    <!-- PROJECTS -->
+    <div class="layout" id="tab-projects">
+        <div class="list">
+            <h2>Projects</h2>
+            <div id="projectList"><div class="empty">Connect to load projects</div></div>
+            <div class="box" style="margin-top:14px">
+                <h3>New project</h3>
+                <label class="f" for="newTitle">Title</label>
+                <input type="text" id="newTitle" placeholder="Wallet">
+                <label class="f" for="newParent" style="margin-top:8px">Parent</label>
+                <select id="newParent"><option value="">None</option></select>
+                <div class="actions"><button class="btn" data-action="create-project">Create</button></div>
+            </div>
+        </div>
+        <div class="panel" id="projectEditor"><div class="empty">Select a project to edit</div></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="layout hidden" id="tab-profile">
+        <div class="panel" id="profileEditor"><div class="empty">Connect to load the profile</div></div>
+    </div>
+</div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+
+/* ---------- State ---------- */
+const state = {
+    url: '', key: '',
+    languages: [], defaultLanguage: '',
+    projects: [],            // flat list, each with .images
+    selected: null,          // selected project id
+    profile: null,
+};
+
+/* ---------- Helpers ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function toast(message, type = 'ok') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = message;
+    $('#toasts').append(el);
+    setTimeout(() => el.remove(), type === 'ok' ? 3500 : 7000);
+}
+function slug(text) {
+    return String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+async function api(method, path, body, { raw = false } = {}) {
+    const headers = { 'X-API-Key': state.key };
+    let payload;
+    if (raw) {
+        payload = body;
+    } else if (body !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        payload = JSON.stringify(body);
+    }
+    const response = await fetch(`${state.url}${path}`, { method, headers, body: payload });
+    if (response.status === 204) return null;
+    const text = await response.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+    if (!response.ok) {
+        const error = new Error((data && data.error) || `${response.status} ${response.statusText}`);
+        error.status = response.status;
+        error.details = data && data.details;
+        throw error;
+    }
+    return data;
+}
+
+/** Runs an async action, disabling the clicked button and reporting errors. */
+async function guarded(button, fn) {
+    if (button) button.disabled = true;
+    try { await fn(); } catch (error) { toast(error.message, 'err'); console.error(error); }
+    finally { if (button) button.disabled = false; }
+}
+
+/* ---------- Translatable text editor ---------- */
+/**
+ * Renders an editor for a translatable value ({ref, all?, <lang>...}).
+ * Read it back with readText(container).
+ */
+function textEditor(name, label, value, { multiline = false } = {}) {
+    value = value || {};
+    const neutral = value.all != null;
+    const field = (lang, text) => multiline
+        ? `<textarea data-lang="${lang}">${esc(text)}</textarea>`
+        : `<input type="text" data-lang="${lang}" value="${esc(text)}">`;
+    return `
+        <div class="tf" data-text="${name}">
+            <label class="f">${esc(label)}
+                <label class="same"><input type="checkbox" class="tf-same" ${neutral ? 'checked' : ''}> same in all languages</label>
+            </label>
+            <div class="tf-all ${neutral ? '' : 'hidden'}">${field('all', value.all)}</div>
+            <div class="tf-langs ${neutral ? 'hidden' : ''}">
+                ${state.languages.map((lang) => `
+                    <div class="row"><span class="lang">${esc(lang)}</span>${field(lang, value[lang])}</div>`).join('')}
+            </div>
+        </div>`;
+}
+
+/** Returns the payload for a textEditor: {all: ".."} or {es: "..", en: ".."}. */
+function readText(root, name) {
+    const box = $(`[data-text="${name}"]`, root);
+    if (!box) return undefined;
+    if ($('.tf-same', box).checked) return { all: $('.tf-all [data-lang]', box).value.trim() };
+    const result = {};
+    $$('.tf-langs [data-lang]', box).forEach((input) => { result[input.dataset.lang] = input.value.trim(); });
+    return result;
+}
+
+document.addEventListener('change', (event) => {
+    if (!event.target.classList.contains('tf-same')) return;
+    const box = event.target.closest('.tf');
+    $('.tf-all', box).classList.toggle('hidden', !event.target.checked);
+    $('.tf-langs', box).classList.toggle('hidden', event.target.checked);
+});
+
+/* ---------- Connection ---------- */
+async function connect() {
+    state.url = $('#apiUrl').value.trim().replace(/\/+$/, '');
+    state.key = $('#apiKey').value.trim();
+    if (!state.url || !state.key) return toast('Enter the API URL and key', 'err');
+    try {
+        const info = await api('GET', '/admin');
+        state.languages = info.languages;
+        state.defaultLanguage = info.defaultLanguage;
+        sessionStorage.setItem('leather-manager', JSON.stringify({ url: state.url, key: state.key }));
+        setStatus(true);
+        await Promise.all([loadProjects(), loadProfile()]);
+        toast('Connected');
+    } catch (error) {
+        setStatus(false);
+        toast('Connection failed: ' + error.message, 'err');
+    }
+}
+function setStatus(ok) {
+    const el = $('#status');
+    el.textContent = ok ? '✓ Connected' : '✗ Not connected';
+    el.classList.toggle('ok', ok);
+}
+
+/* ---------- Projects ---------- */
+async function loadProjects() {
+    state.projects = await api('GET', '/admin/projects?flat=true');
+    renderProjectList();
+    if (state.selected != null) {
+        if (projectById(state.selected)) renderProjectEditor(); else { state.selected = null; clearEditor(); }
+    }
+}
+const projectById = (id) => state.projects.find((p) => p.id === id);
+const childrenOf = (id) => state.projects.filter((p) => p.parent === id);
+
+/** Folder of a project's assets: ancestors' permalinks, then its own. */
+function projectDir(project) {
+    const chain = [];
+    for (let p = project; p; p = p.parent != null ? projectById(p.parent) : null) chain.unshift(p.permalink);
+    return ['projects', ...chain].join('/');
+}
+function descendants(id) {
+    return childrenOf(id).flatMap((c) => [c.id, ...descendants(c.id)]);
+}
+function displayTitle(project) {
+    const t = project.title || {};
+    return t.all ?? t[state.defaultLanguage] ?? Object.entries(t).find(([k, v]) => k !== 'ref' && v)?.[1] ?? project.permalink;
+}
+
+function renderProjectList() {
+    const row = (p, depth) => `
+        <div class="item ${depth ? 'child' : ''} ${p.visible ? '' : 'invisible'} ${p.id === state.selected ? 'active' : ''}"
+             data-action="select-project" data-id="${p.id}" style="margin-left:${depth * 18}px">
+            ${esc(displayTitle(p))}
+            <small>${esc(p.permalink)} · #${p.id} · prio ${p.priority} · ${p.images.length} img</small>
+        </div>
+        ${childrenOf(p.id).map((c) => row(c, depth + 1)).join('')}`;
+    const roots = state.projects.filter((p) => p.parent == null || !projectById(p.parent));
+    $('#projectList').innerHTML = roots.length ? roots.map((p) => row(p, 0)).join('') : '<div class="empty">No projects</div>';
+    $('#newParent').innerHTML = '<option value="">None</option>'
+        + state.projects.map((p) => `<option value="${p.id}">${esc(p.permalink)}</option>`).join('');
+}
+
+function clearEditor() {
+    $('#projectEditor').innerHTML = '<div class="empty">Select a project to edit</div>';
+}
+
+function selectProject(id) {
+    state.selected = id;
+    renderProjectList();
+    renderProjectEditor();
+}
+
+function renderProjectEditor() {
+    const p = projectById(state.selected);
+    if (!p) return clearEditor();
+    const banned = new Set([p.id, ...descendants(p.id)]);
+    $('#projectEditor').innerHTML = `
+        <h2>Project #${p.id}</h2>
+        <div class="box" id="projectForm">
+            <div class="grid">
+                <div><label class="f">Permalink</label><input type="text" id="pPermalink" value="${esc(p.permalink)}"></div>
+                <div><label class="f">Parent</label>
+                    <select id="pParent"><option value="">None</option>
+                        ${state.projects.filter((o) => !banned.has(o.id)).map((o) =>
+                            `<option value="${o.id}" ${o.id === p.parent ? 'selected' : ''}>${esc(o.permalink)}</option>`).join('')}
+                    </select></div>
+                <div><label class="f">Priority</label><input type="number" id="pPriority" value="${p.priority}"></div>
+                <div style="padding-top:22px"><label class="check"><input type="checkbox" id="pVisible" ${p.visible ? 'checked' : ''}> Visible</label></div>
+            </div>
+            <div style="margin-top:12px">
+                ${textEditor('title', 'Title', p.title)}
+                ${textEditor('description', 'Description', p.description, { multiline: true })}
+            </div>
+            <div class="actions">
+                <button class="btn" data-action="save-project">Save project</button>
+                <button class="btn danger" data-action="delete-project">Delete project</button>
+            </div>
+        </div>
+
+        <h2>Images and videos</h2>
+        <div class="images" id="projectImages">
+            ${p.images.length ? p.images.map((img) => imageCard(img, { project: true })).join('') : '<div class="empty">No images yet</div>'}
+        </div>
+        ${dropZone()}
+    `;
+}
+
+async function saveProject(button) {
+    const p = projectById(state.selected);
+    const root = $('#projectForm');
+    const body = {
+        permalink: $('#pPermalink').value.trim(),
+        parent: $('#pParent').value ? Number($('#pParent').value) : null,
+        priority: parseInt($('#pPriority').value, 10) || 0,
+        visible: $('#pVisible').checked,
+        title: readText(root, 'title'),
+        description: readText(root, 'description'),
+    };
+    await guarded(button, async () => {
+        await api('PUT', `/admin/projects/${p.id}`, body);
+        await loadProjects();
+        toast('Project saved');
+    });
+}
+
+async function deleteProject(button) {
+    const p = projectById(state.selected);
+    if (!confirm(`Delete project "${p.permalink}" and all its images?`)) return;
+    await guarded(button, async () => {
+        let cascade = '';
+        if (childrenOf(p.id).length) {
+            if (!confirm(`It has ${childrenOf(p.id).length} child project(s). Delete them too?`)) return;
+            cascade = '?cascade=true';
+        }
+        await api('DELETE', `/admin/projects/${p.id}${cascade}`);
+        state.selected = null;
+        await loadProjects();
+        clearEditor();
+        toast('Project deleted');
+    });
+}
+
+async function createProject(button) {
+    const title = $('#newTitle').value.trim();
+    if (!title) return toast('Enter a title', 'err');
+    await guarded(button, async () => {
+        const created = await api('POST', '/admin/projects', {
+            permalink: slug(title),
+            parent: $('#newParent').value ? Number($('#newParent').value) : null,
+            title,
+        });
+        $('#newTitle').value = '';
+        await loadProjects();
+        selectProject(created.id);
+        toast('Project created. Add the other languages and photos below.');
+    });
+}
+
+/* ---------- Images (projects and profile) ---------- */
+function mediaTag(img, isProject) {
+    const src = `${state.url}${img.path}`;
+    return isProject && img.video
+        ? `<video src="${esc(src)}" muted preload="metadata"></video>`
+        : `<img src="${esc(src)}?w=200" alt="" loading="lazy">`;
+}
+
+function imageCard(img, { project }) {
+    return `
+        <div class="img-card" data-image="${img.id}">
+            <div class="thumb">${mediaTag(img, project)}</div>
+            <div class="body">
+                <div class="path">${esc(img.path)}</div>
+                <div class="grid">
+                    <div><label class="f">Priority</label><input type="number" data-f="priority" value="${img.priority}"></div>
+                    <div style="padding-top:20px">
+                        <label class="check"><input type="checkbox" data-f="visible" ${img.visible ? 'checked' : ''}> Visible</label>
+                        ${project ? `<label class="check"><input type="checkbox" data-f="home" ${img.home ? 'checked' : ''}> Home</label>` : ''}
+                    </div>
+                </div>
+                <details>
+                    <summary>Title${project ? ' and description' : ''}</summary>
+                    ${textEditor('title', 'Title', img.title)}
+                    ${project ? textEditor('description', 'Description', img.description, { multiline: true }) : ''}
+                </details>
+                <div class="actions" style="margin-top:6px">
+                    <button class="btn small" data-action="save-image">Save</button>
+                    <button class="btn small danger" data-action="delete-image">Delete</button>
+                </div>
+            </div>
+        </div>`;
+}
+
+function dropZone() {
+    return `<div class="drop" data-drop>Drop photos or videos here, or click to choose files
+        <input type="file" multiple accept="image/*,video/mp4,video/webm,video/ogg" class="hidden"></div>`;
+}
+
+const imageBase = (isProject) => isProject ? `/admin/projects/${state.selected}/images` : '/admin/profile/images';
+
+async function saveImage(button) {
+    const card = button.closest('.img-card');
+    const isProject = Boolean(button.closest('#projectEditor'));
+    const body = {
+        priority: parseInt($('[data-f=priority]', card).value, 10) || 0,
+        visible: $('[data-f=visible]', card).checked,
+        title: readText(card, 'title'),
+    };
+    if (isProject) {
+        body.home = $('[data-f=home]', card).checked;
+        body.description = readText(card, 'description');
+    }
+    await guarded(button, async () => {
+        await api('PUT', `${imageBase(isProject)}/${card.dataset.image}`, body);
+        await (isProject ? loadProjects() : loadProfile());
+        toast('Image saved');
+    });
+}
+
+async function deleteImage(button) {
+    const card = button.closest('.img-card');
+    const isProject = Boolean(button.closest('#projectEditor'));
+    if (!confirm('Delete this image record? (The file stays on disk.)')) return;
+    await guarded(button, async () => {
+        await api('DELETE', `${imageBase(isProject)}/${card.dataset.image}`);
+        await (isProject ? loadProjects() : loadProfile());
+        toast('Image deleted');
+    });
+}
+
+/** Uploads files and creates their image records. */
+async function uploadFiles(files, isProject) {
+    const project = isProject ? projectById(state.selected) : null;
+    const dir = isProject ? projectDir(project) : 'profile';
+    const existing = isProject ? project.images : (state.profile?.images || []);
+    let priority = existing.reduce((max, i) => Math.max(max, i.priority), 0);
+    let done = 0;
+    for (const file of files) {
+        try {
+            const params = new URLSearchParams({ dir, name: file.name });
+            const stored = await api('POST', `/admin/assets?${params}`, file, { raw: true });
+            const record = { path: stored.path, priority: ++priority, visible: true };
+            if (isProject) record.video = stored.video;
+            await api('POST', imageBase(isProject), record);
+            done++;
+        } catch (error) {
+            toast(`${file.name}: ${error.message}`, 'err');
+        }
+    }
+    if (done) toast(`${done} file(s) uploaded`);
+    await (isProject ? loadProjects() : loadProfile());
+}
+
+document.addEventListener('click', (event) => {
+    const zone = event.target.closest('[data-drop]');
+    if (zone && event.target.tagName !== 'INPUT') $('input[type=file]', zone).click();
+});
+document.addEventListener('change', (event) => {
+    const zone = event.target.closest('[data-drop]');
+    if (!zone || event.target.type !== 'file') return;
+    uploadFiles([...event.target.files], Boolean(zone.closest('#projectEditor')));
+    event.target.value = '';
+});
+['dragover', 'dragleave', 'drop'].forEach((type) => document.addEventListener(type, (event) => {
+    const zone = event.target.closest && event.target.closest('[data-drop]');
+    if (!zone) return;
+    event.preventDefault();
+    zone.classList.toggle('over', type === 'dragover');
+    if (type === 'drop') uploadFiles([...event.dataTransfer.files], Boolean(zone.closest('#projectEditor')));
+}));
+
+/* ---------- Profile ---------- */
+async function loadProfile() {
+    try {
+        state.profile = await api('GET', '/admin/profile');
+    } catch (error) {
+        if (error.status !== 404) throw error;
+        state.profile = { first_name: '', last_name: '', display_name: '', images: [], texts: [], missing: true };
+    }
+    renderProfile();
+}
+
+function profileTextCard(t) {
+    return `
+        <div class="box" data-text-id="${esc(t.id)}">
+            <h3>${esc(t.id)}</h3>
+            <div class="grid">
+                <div><label class="f">Priority</label><input type="number" data-f="priority" value="${t.priority}"></div>
+                <div style="padding-top:20px">
+                    <label class="check"><input type="checkbox" data-f="home" ${t.home ? 'checked' : ''}> Home</label>
+                    <label class="check"><input type="checkbox" data-f="profile" ${t.profile ? 'checked' : ''}> Profile</label>
+                    <label class="check"><input type="checkbox" data-f="visible" ${t.visible ? 'checked' : ''}> Visible</label>
+                </div>
+            </div>
+            ${textEditor('content', 'Content', t.content, { multiline: true })}
+            <div class="actions">
+                <button class="btn small" data-action="save-profile-text">Save</button>
+                <button class="btn small danger" data-action="delete-profile-text">Delete</button>
+            </div>
+        </div>`;
+}
+
+function renderProfile() {
+    const p = state.profile;
+    $('#profileEditor').innerHTML = `
+        <h2>Profile</h2>
+        ${p.missing ? '<p style="margin-bottom:10px;color:#92400e">No profile exists yet; saving will create it.</p>' : ''}
+        <div class="box" id="profileForm">
+            <div class="grid">
+                <div><label class="f">First name</label><input type="text" id="prFirst" value="${esc(p.first_name)}"></div>
+                <div><label class="f">Last name</label><input type="text" id="prLast" value="${esc(p.last_name)}"></div>
+                <div><label class="f">Display name</label><input type="text" id="prDisplay" value="${esc(p.display_name)}"></div>
+            </div>
+            <div class="actions"><button class="btn" data-action="save-profile">Save profile</button></div>
+        </div>
+
+        <h2>Texts</h2>
+        <div id="profileTexts">${p.texts.map(profileTextCard).join('') || '<div class="empty">No texts</div>'}</div>
+        <div class="box">
+            <h3>New text</h3>
+            <label class="f">ID (letters, digits, _ and -; e.g. BIO)</label>
+            <input type="text" id="newTextId" style="max-width:260px">
+            <div class="actions"><button class="btn small" data-action="create-profile-text">Add text</button></div>
+        </div>
+
+        <h2>Images</h2>
+        <div class="images" id="profileImages">
+            ${p.images.map((img) => imageCard(img, { project: false })).join('') || '<div class="empty">No images yet</div>'}
+        </div>
+        ${dropZone()}
+    `;
+}
+
+async function saveProfile(button) {
+    await guarded(button, async () => {
+        await api('PUT', '/admin/profile', {
+            first_name: $('#prFirst').value.trim(),
+            last_name: $('#prLast').value.trim() || null,
+            display_name: $('#prDisplay').value.trim() || null,
+        });
+        await loadProfile();
+        toast('Profile saved');
+    });
+}
+
+async function saveProfileText(button) {
+    const card = button.closest('[data-text-id]');
+    await guarded(button, async () => {
+        await api('PUT', `/admin/profile/texts/${encodeURIComponent(card.dataset.textId)}`, {
+            priority: parseInt($('[data-f=priority]', card).value, 10) || 0,
+            home: $('[data-f=home]', card).checked,
+            profile: $('[data-f=profile]', card).checked,
+            visible: $('[data-f=visible]', card).checked,
+            content: readText(card, 'content'),
+        });
+        await loadProfile();
+        toast('Text saved');
+    });
+}
+
+async function deleteProfileText(button) {
+    const card = button.closest('[data-text-id]');
+    if (!confirm(`Delete text ${card.dataset.textId}?`)) return;
+    await guarded(button, async () => {
+        await api('DELETE', `/admin/profile/texts/${encodeURIComponent(card.dataset.textId)}`);
+        await loadProfile();
+        toast('Text deleted');
+    });
+}
+
+async function createProfileText(button) {
+    const id = $('#newTextId').value.trim();
+    if (!id) return toast('Enter an ID', 'err');
+    await guarded(button, async () => {
+        await api('POST', '/admin/profile/texts', { id });
+        await loadProfile();
+        toast('Text added; fill in its content');
+    });
+}
+
+/* ---------- Wiring ---------- */
+const actions = {
+    'connect': connect,
+    'select-project': (b) => selectProject(Number(b.dataset.id)),
+    'create-project': createProject,
+    'save-project': saveProject,
+    'delete-project': deleteProject,
+    'save-image': saveImage,
+    'delete-image': deleteImage,
+    'save-profile': saveProfile,
+    'save-profile-text': saveProfileText,
+    'delete-profile-text': deleteProfileText,
+    'create-profile-text': createProfileText,
+};
+document.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-action]');
+    if (target && actions[target.dataset.action]) actions[target.dataset.action](target);
+});
+
+$$('nav [data-tab]').forEach((button) => button.addEventListener('click', () => {
+    $$('nav [data-tab]').forEach((b) => b.classList.toggle('active', b === button));
+    $('#tab-projects').classList.toggle('hidden', button.dataset.tab !== 'projects');
+    $('#tab-profile').classList.toggle('hidden', button.dataset.tab !== 'profile');
+}));
+
+$('#apiKey').addEventListener('keydown', (event) => { if (event.key === 'Enter') connect(); });
+
+// Restore the connection for this browser session (the key is never persisted beyond it).
+try {
+    const saved = JSON.parse(sessionStorage.getItem('leather-manager') || 'null');
+    if (saved) {
+        $('#apiUrl').value = saved.url;
+        $('#apiKey').value = saved.key;
+        connect();
+    }
+} catch { /* ignore */ }
+</script>
+</body>
+</html>

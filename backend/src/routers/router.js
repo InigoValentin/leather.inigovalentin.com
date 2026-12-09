@@ -4,11 +4,13 @@ const projectRouter = require("./projectRouter.js");
 const profileRouter = require("./profileRouter.js");
 const sitemapData = require("../data/sitemapData.js");
 const assetRouter = require("./assetRouter.js");
+const adminRouter = require("./admin/router.js");
 
 const router = express.Router();
 router.use("/projects", projectRouter);
 router.use("/profile", profileRouter);
 router.use("/assets", assetRouter);
+router.use("/admin", adminRouter);
 
 router.get("/", cors({origin: '*', methods: 'GET'}), async (req, res) => {
     const p = require('../../package.json');

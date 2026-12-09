@@ -5,9 +5,10 @@ let profileData = [];
 profileData.retrieveProfileImages = async function(lang, max){
     return new Promise((resolve, reject) => {
         db.all(
-          "SELECT id, path, " + db.langQuery("title", lang)
+          "SELECT id, path, " + db.langQuery("title")
           + ", priority FROM profile_image WHERE visible=1 ORDER BY priority "
           + (parseInt(max) > 0 ? " LIMIT " + parseInt(max) : ""),
+          [db.langValue(lang)],
           (err, imgs) => {
             if (err) reject(err);
             else resolve(imgs);
@@ -19,12 +20,12 @@ profileData.retrieveProfileImages = async function(lang, max){
 profileData.retrieveProfileTexts = async function(lang, mod){
     return new Promise((resolve, reject) => {
         db.all(
-          "SELECT id, " + db.langQuery("content", lang)
+          "SELECT id, " + db.langQuery("content")
           + ", priority, home FROM profile_text WHERE visible=1 "
-          + (parseInt(mod) > 0 ? " LIMIT " + parseInt(mod) : "")
           + (mod == "home" ? " AND home=1 " : "") + (mod == "profile" ? " AND profile=1 " : "")
           + "ORDER BY priority "
-          ,
+          + (parseInt(mod) > 0 ? " LIMIT " + parseInt(mod) : ""),
+          [db.langValue(lang)],
           (err, texts) => {
             if (err) reject(err);
             else resolve(texts);
