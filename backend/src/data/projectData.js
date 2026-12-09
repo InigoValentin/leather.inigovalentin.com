@@ -6,10 +6,10 @@ projectData.retrieveProjectImages = async function(id, lang, max){
     return new Promise((resolve, reject) => {
         db.all(
           "SELECT id, project, home, path, video, "
-          + db.langQuery("title", lang) + ", " + db.langQuery("description", lang)
+          + db.langQuery("title") + ", " + db.langQuery("description")
           + ", priority FROM project_image WHERE visible=1 AND project=? ORDER BY priority "
           + (parseInt(max) > 0 ? " LIMIT " + parseInt(max) : ""),
-          parseInt(id),
+          [db.langValue(lang), db.langValue(lang), parseInt(id)],
           (err, imgs) => {
             if (err) reject(err);
             else resolve(imgs);
@@ -22,8 +22,9 @@ projectData.getProjects = function(children = null, lang = null, images = null) 
     return new Promise((resolve, reject) => {
         const projects = [];
         db.all(
-          "SELECT id, permalink, " + db.langQuery("title", lang) + ", " + db.langQuery("description", lang)
+          "SELECT id, permalink, " + db.langQuery("title") + ", " + db.langQuery("description")
           + ", priority FROM project WHERE parent IS NULL AND visible=1 ORDER BY priority",
+          [db.langValue(lang), db.langValue(lang)],
           async (err, rows) => {
             if(err) reject(err);
             else{
@@ -51,9 +52,9 @@ projectData.getProjects = function(children = null, lang = null, images = null) 
 projectData.getProject = function(id, children = null, lang = null, images = null) {
     return new Promise((resolve, reject) => {
         db.get(
-          "SELECT id, permalink, " + db.langQuery("title", lang) + ", " + db.langQuery("description", lang)
+          "SELECT id, permalink, " + db.langQuery("title") + ", " + db.langQuery("description")
           + ", priority, null AS images FROM project WHERE visible=1 AND (id=? OR permalink=?)",
-          parseInt(id), String(id),
+          [db.langValue(lang), db.langValue(lang), parseInt(id), String(id)],
           async (err, row) => {
             if(err) reject(err);
             else if (!row) resolve("[]");
@@ -76,9 +77,9 @@ projectData.getChildrenProjects = function(id, lang = null, images = null) {
         const projects = [];
         db.all(
           "SELECT id, permalink, "
-          + db.langQuery("title", lang) + ", " + db.langQuery("description", lang)
+          + db.langQuery("title") + ", " + db.langQuery("description")
           + ", priority FROM project WHERE parent = ? AND visible=1 ORDER BY priority",
-          parseInt(id),
+          [db.langValue(lang), db.langValue(lang), parseInt(id)],
           async (err, rows) => {
             if(err) reject(err);
             else{
@@ -104,11 +105,11 @@ projectData.getChildrenProjects = function(id, lang = null, images = null) {
 projectData.getProjectImages = function(id, lang = null, max = null) {
     return new Promise((resolve, reject) => {
         db.all(
-          "SELECT id, project, home, path, video, " + db.langQuery("title", lang) + ", "
-          + db.langQuery("description", lang) + ", priority FROM project_image WHERE visible = 1 AND project IN "
+          "SELECT id, project, home, path, video, " + db.langQuery("title") + ", "
+          + db.langQuery("description") + ", priority FROM project_image WHERE visible = 1 AND project IN "
           + "(SELECT id FROM project WHERE visible = 1 AND (id = ? OR permalink = ?)) "
           + "ORDER BY priority " + (parseInt(max) > 0 ? " LIMIT " + parseInt(max) : ""),
-          parseInt(id), String(id),
+          [db.langValue(lang), db.langValue(lang), parseInt(id), String(id)],
           (err, imgs) => {
             if (err) reject(err);
             else resolve(imgs);
@@ -121,12 +122,12 @@ projectData.getProjectImage = function(projectId, imageId, lang = null) {
     return new Promise((resolve, reject) => {
         if (imageId.toLowerCase() == "random"){
             db.get(
-              "SELECT id, project, home, path, video, " + db.langQuery("title", lang) + ", "
-              + db.langQuery("description", lang)
+              "SELECT id, project, home, path, video, " + db.langQuery("title") + ", "
+              + db.langQuery("description")
               + ", priority FROM project_image WHERE visible=1 AND home=1 AND project IN "
               + "(SELECT id FROM project WHERE visible=1 AND home=1 AND video=0 "
               + "AND (id=? OR permalink=? OR parent=?)) ORDER BY RANDOM() LIMIT 1",
-              parseInt(projectId), String(projectId), parseInt(projectId),
+              [db.langValue(lang), db.langValue(lang), parseInt(projectId), String(projectId), parseInt(projectId)],
               async (err, row) => {
                 if(err) reject(err);
                 else resolve(row);
@@ -136,10 +137,10 @@ projectData.getProjectImage = function(projectId, imageId, lang = null) {
         else{
             db.get(
               "SELECT id, project, home, path, video, "
-              + db.langQuery("title", lang) + ", " + db.langQuery("description", lang)
+              + db.langQuery("title") + ", " + db.langQuery("description")
               + ", priority FROM project_image WHERE id=? AND home=1 AND visible=1 AND project IN "
               + "(SELECT id FROM project WHERE visible=1 AND (id=? OR permalink=?))",
-              parseInt(projectId), String(projectId),
+              [db.langValue(lang), db.langValue(lang), parseInt(projectId), String(projectId)],
               async (err, row) => {
                 if(err) reject(err);
                 else resolve(row);

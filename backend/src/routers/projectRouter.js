@@ -20,7 +20,7 @@ const router = express.Router();
 router.get("/", cors({origin: '*', methods: 'GET'}), async (req, res) => {
     var images = true;
     if (req.query.images == "false") images = false;
-    else if (parseInt(req.query.images) != NaN && parseInt(req.query.images) >= 0)
+    else if (!isNaN(parseInt(req.query.images)) && parseInt(req.query.images) >= 0)
         images = parseInt(req.query.images);
     var lang = process.env.DEFAULT_LANGUAGE;
     if (
@@ -29,7 +29,7 @@ router.get("/", cors({origin: '*', methods: 'GET'}), async (req, res) => {
     ) lang = req.query.lang.toLowerCase();
     var children = true;
     if (req.query.children == "false") children = false;
-    else if (parseInt(req.query.children) != NaN && parseInt(req.query.children) >= 0)
+    else if (!isNaN(parseInt(req.query.children)) && parseInt(req.query.children) >= 0)
         children = parseInt(req.query.children);
     const data = await projectData.getProjects(children, lang, images);
     res.json(data);
@@ -39,7 +39,7 @@ router.get("/", cors({origin: '*', methods: 'GET'}), async (req, res) => {
 router.get("/:id", cors({origin: '*', methods: 'GET'}), async (req, res) => {
     var images = true;
     if (req.query.images == "false") images = false;
-    else if (parseInt(req.query.images) != NaN && parseInt(req.query.images) >= 0)
+    else if (!isNaN(parseInt(req.query.images)) && parseInt(req.query.images) >= 0)
         images = parseInt(req.query.images);
     var lang = process.env.DEFAULT_LANGUAGE;
     if (
@@ -48,7 +48,7 @@ router.get("/:id", cors({origin: '*', methods: 'GET'}), async (req, res) => {
     ) lang = req.query.lang.toLowerCase();
     var children = true;
     if (req.query.children == "false") children = false;
-    else if (parseInt(req.query.children) != NaN && parseInt(req.query.children) >= 0)
+    else if (!isNaN(parseInt(req.query.children)) && parseInt(req.query.children) >= 0)
         children = parseInt(req.query.children);
     const data = await projectData.getProject(req.params.id, children, lang, images);
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
@@ -65,7 +65,7 @@ router.get("/:id/images", cors({origin: '*', methods: 'GET'}), async (req, res) 
       && process.env.AVAILABLE_LANGUAGES.split(" ").includes(req.query.lang.toLowerCase())
     ) lang = req.query.lang.toLowerCase();
     var max = null;
-    if (parseInt(req.query.max) != NaN && parseInt(req.query.max) >= 0)
+    if (!isNaN(parseInt(req.query.max)) && parseInt(req.query.max) >= 0)
         max = parseInt(req.query.max);
     const data = await projectData.getProjectImages(req.params.id, lang, max);
     if (!data) res.status(404).json({ error: "Project not found" });
